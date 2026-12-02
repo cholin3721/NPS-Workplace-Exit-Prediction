@@ -234,26 +234,40 @@ s.addNotes('FI-SMOTE가 어떻게 가상 예시를 만드는지 설명드리겠�
 // 7. 결과 ---------------------------------------------------------------------
 pres.addSection({ title: '결과' });
 s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: '결과' });
-s.addText(`결과: 상위 5%만 봐도 문 닫을 회사의 ${top5}%를 찾는다`, { placeholder: 'title' });
-const pctLabels = N.cap_pcts.map((p) => p + '%');
-s.addChart(pres.charts.LINE, [
-  { name: '위험 점수 높은 순으로 살펴볼 때', labels: pctLabels, values: N.cap_random },
-  { name: '아무렇게나 골라 살펴볼 때', labels: pctLabels, values: N.cap_pcts },
-], Object.assign({
-  x: 0.5, y: 1.0, w: 5.8, h: 3.85, chartColors: [HEX.accent1, 'A0A8B3'], lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 7,
-  showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '0"%"', valAxisMaxVal: 100, valAxisLabelFormatCode: '0"%"',
-  showLegend: true, legendPos: 'b', showTitle: true, title: '살펴본 회사 비율(가로) vs 찾아낸 탈퇴 회사 비율(세로)', titleFontSize: 12, titleColor: HEX.dk2,
-  objectName: 'capture chart',
-}, axis));
-card(s, 6.5, 1.05, 3.0, 3.8, HEX.lt2, 'result card');
+const TEST_N = 102709, TEST_EXIT = 407;
+const chk = (p) => Math.floor(TEST_N * p / 100);
+const found = (i) => Math.round(TEST_EXIT * N.cap_random[i] / 100);
+const rand = (p) => Math.round(chk(p) * TEST_EXIT / TEST_N);
+const iP = [N.cap_pcts.indexOf(1), N.cap_pcts.indexOf(5), N.cap_pcts.indexOf(10)];
+const f1 = found(iP[0]), r1 = rand(1);
+s.addText(`결과: 1,000곳만 점검해도 문 닫을 회사 ${f1}곳을 찾는다`, { placeholder: 'title' });
+card(s, 0.5, 0.98, 9.0, 0.62, HEX.dk2, 'scenario card');
 s.addText([
-  { text: '100곳 중 5곳만 살펴보면', options: { fontSize: 14, color: HEX.dk1, breakLine: true } },
-  { text: `${top5}%`, options: { bold: true, fontSize: 40, color: HEX.accent1, breakLine: true } },
-  { text: '문 닫을 회사를 찾아낸다', options: { fontSize: 14, color: HEX.dk1, breakLine: true } },
-  { text: ' ', options: { fontSize: 8, breakLine: true } },
-  { text: `아무렇게나 고르면 5% → ${Math.round(top5 / 5)}배`, options: { bold: true, fontSize: 13, color: HEX.accent2 } },
-], { x: 6.7, y: 1.15, w: 2.6, h: 3.6, valign: 'middle', margin: 0, isTextBox: true, objectName: 'result text' });
-s.addNotes(`결과입니다. 모든 회사를 위험 점수 순으로 줄 세운 다음 위에서부터 살펴본다고 해 보겠습니다. 전체의 5%만 살펴봐도 실제로 문 닫을 회사의 ${top5}%를 찾아냅니다. 아무렇게나 5%를 고르면 5%밖에 못 찾으니까 약 ${Math.round(top5 / 5)}배 효율적입니다. 한 곳 한 곳을 확정하기는 어렵지만, 어디부터 살펴볼지 순서를 정하는 데는 충분히 쓸 수 있습니다.`);
+  { text: '시험 상황  ', options: { bold: true, color: HEX.accent4 } },
+  { text: `모델이 처음 보는 회사 ${TEST_N.toLocaleString()}곳 중, 3개월 안에 실제로 빠진 곳은 ${TEST_EXIT}곳`, options: { color: HEX.lt1 } },
+], { x: 0.75, y: 0.98, w: 8.5, h: 0.62, fontSize: 13, valign: 'middle', margin: 0, isTextBox: true, objectName: 'scenario text' });
+const cats = [1, 5, 10].map((p) => `${chk(p).toLocaleString()}곳 점검\n(상위 ${p}%)`);
+s.addChart(pres.charts.BAR, [
+  { name: '아무 회사나 골라 점검', labels: cats, values: [1, 5, 10].map(rand) },
+  { name: '위험 점수 높은 순으로 점검', labels: cats, values: iP.map(found) },
+], Object.assign({
+  x: 0.5, y: 1.75, w: 5.7, h: 3.1, barDir: 'col', barGrouping: 'clustered', chartColors: ['A0A8B3', HEX.accent1],
+  showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0"곳"', valAxisHidden: true, valAxisMaxVal: 330,
+  showLegend: true, legendPos: 'b', showTitle: true, title: `찾아낸 "실제로 문 닫을 회사" 수 (전체 ${TEST_EXIT}곳 중)`, titleFontSize: 12, titleColor: HEX.dk2,
+  objectName: 'found count chart',
+}, axis));
+card(s, 6.4, 1.75, 3.1, 1.3, HEX.lt2, 'random card');
+s.addText([
+  { text: '아무 회사나 1,000곳 점검', options: { fontSize: 12, color: HEX.accent5, breakLine: true } },
+  { text: `약 ${r1}곳`, options: { bold: true, fontSize: 30, color: HEX.accent5 } },
+], { x: 6.6, y: 1.8, w: 2.8, h: 1.2, valign: 'middle', margin: 0, isTextBox: true, objectName: 'random text' });
+card(s, 6.4, 3.15, 3.1, 1.7, HEX.dk2, 'model card');
+s.addText([
+  { text: '위험 점수 높은 1,000곳 점검', options: { fontSize: 12, color: HEX.accent3, breakLine: true } },
+  { text: `${f1}곳`, options: { bold: true, fontSize: 34, color: HEX.accent4, breakLine: true } },
+  { text: `약 ${Math.round(f1 / r1)}배 · ${Math.round(chk(1) / f1)}곳 중 1곳이 진짜 위험`, options: { fontSize: 12, bold: true, color: HEX.lt1 } },
+], { x: 6.6, y: 3.2, w: 2.8, h: 1.6, valign: 'middle', margin: 0, isTextBox: true, objectName: 'model text' });
+s.addNotes(`결과를 구체적인 숫자로 보여드리겠습니다. 모델이 한 번도 보지 못한 회사 10만 2천 곳으로 시험을 봤고, 그중 실제로 3개월 안에 빠진 곳은 407곳이었습니다. 고용센터가 1,000곳만 점검할 수 있다고 해 보겠습니다. 아무 회사나 1,000곳을 고르면 문 닫을 회사는 4곳 정도밖에 못 찾습니다. 그런데 위험 점수가 높은 순서로 1,000곳을 점검하면 ${f1}곳을 찾습니다. 약 ${Math.round(f1 / r1)}배이고, 점검한 ${Math.round(chk(1) / f1)}곳 중 1곳이 진짜 위험한 회사라는 뜻입니다. 5,000곳을 점검하면 407곳 중 ${found(iP[1])}곳, 63%를 찾습니다. 한 곳 한 곳을 확정하기는 어렵지만, 어디부터 점검할지 순서를 정하는 데는 충분히 쓸 수 있습니다.`);
 
 // 8. 믿을 만한가 ------------------------------------------------------------
 s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: '결과' });
